@@ -1,0 +1,6 @@
+bin/
+obj/
+.dotnet-home/
+.nuget/
+data/
+wwwroot/uploads/

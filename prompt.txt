@@ -1,0 +1,1539 @@
+# Build EaseDrive — Easy & Smart Vehicle Rental Management Platform
+
+You are an expert full-stack software engineer, software architect, database designer, UI/UX designer, and QA engineer.
+
+Your task is to build a complete, functional, database-backed web application called:
+
+**EaseDrive: Easy & Smart Vehicle Rental Management Platform**
+
+This project is based on the Software Requirements Specification (SRS) for EaseDrive, Version 1.0, prepared for CPE 340 – Modern Systems Analysis and Design.
+
+You are working inside my existing VS Code project folder.
+
+Your responsibility is to inspect the current workspace, understand its existing structure, and implement the complete application directly inside this folder.
+
+Do not simply provide instructions, pseudocode, wireframes, or isolated code snippets. Create and modify the actual project files.
+
+---
+
+# 1. IMPORTANT WORKSPACE INSTRUCTIONS
+
+Before writing code:
+
+1. Inspect the entire current workspace.
+2. Identify the existing programming languages, frameworks, package manager, configuration files, and project structure.
+3. Determine whether the project is already initialized.
+4. Check for existing components, database schemas, assets, documentation, and functionality.
+5. Reuse and improve the existing project wherever possible.
+6. Do not delete or overwrite unrelated files.
+7. Do not replace an existing working application with a completely new project unless it is necessary.
+8. If the folder is empty, initialize a suitable full-stack web application.
+9. If an existing technology stack is present, continue using it unless there is a compelling technical reason to change it.
+10. If important requirements are missing, make reasonable, documented implementation decisions instead of stopping unnecessarily.
+
+After inspecting the workspace, briefly explain your implementation plan, then proceed with the actual development.
+
+Do not stop after creating the initial structure.
+
+Continue implementing, testing, fixing errors, and improving the project until the application is functional.
+
+---
+
+# 2. PROJECT PURPOSE
+
+EaseDrive is a web-based vehicle rental management system for a single vehicle rental business.
+
+The system replaces manual and scattered reservation records with a centralized database.
+
+The primary goals are:
+
+- Prevent vehicle double bookings.
+- Allow customers to browse vehicles, rental rates, and availability online.
+- Allow customers to submit and track reservations.
+- Allow administrators to process reservations efficiently.
+- Centralize vehicle, customer, reservation, and rental schedule records.
+- Provide a complete reservation lifecycle from submission to vehicle return.
+- Provide operational reports and CSV exports.
+- Protect customer information through authentication and role-based access control.
+
+The application must be responsive and accessible through standard web browsers.
+
+---
+
+# 3. TECHNOLOGY STACK
+
+First inspect the current project and preserve its existing stack.
+
+If the workspace is empty or does not have a suitable full-stack setup, use the following recommended stack:
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- A suitable icon library such as Lucide React
+- A reusable component-based architecture
+
+Backend:
+- Node.js
+- Express
+- TypeScript
+- REST API architecture
+
+Database:
+- PostgreSQL
+- Prisma ORM
+- Prisma migrations
+
+Authentication:
+- Secure server-side authentication
+- HTTP-only session cookies or another secure session-based implementation
+- Secure password hashing using Argon2 or bcrypt
+
+Testing:
+- Vitest or the existing test framework
+- React Testing Library for frontend tests
+- Supertest for backend API tests
+- Playwright for important end-to-end workflows if feasible
+
+Use stable, compatible package versions.
+
+If the current project already uses a different appropriate stack, adapt the architecture to that stack rather than unnecessarily replacing it.
+
+Do not use localStorage as the main database.
+
+Do not use static arrays or hardcoded data as the permanent source of application records.
+
+All important application data must be persisted in the central relational database.
+
+---
+
+# 4. DESIGN AND USER INTERFACE
+
+Create a polished, modern, professional vehicle rental management platform.
+
+The design should feel like a real rental business application rather than a basic school CRUD project.
+
+Design direction:
+
+- Clean and modern layout
+- Professional automotive rental aesthetic
+- Deep navy or charcoal primary colors
+- White and light-gray backgrounds
+- A tasteful accent color for important actions
+- Clear typography
+- Consistent spacing
+- Rounded cards and buttons
+- Subtle shadows
+- Well-designed tables and forms
+- Professional dashboard layouts
+- Consistent status badges
+- Attractive vehicle cards with photos
+- Responsive navigation
+- Clear loading, empty, error, and success states
+
+Use the EaseDrive name consistently throughout the interface.
+
+Create a simple, professional EaseDrive logo or wordmark using the existing project assets or a lightweight SVG if needed.
+
+Do not use excessive gradients, animations, or decorative elements that reduce usability.
+
+The interface must work on:
+
+- Desktop computers
+- Laptops
+- Tablets
+- Smartphones
+
+Minimum supported viewport width: 360px.
+
+Target responsive widths from 360px to 1920px.
+
+Use appropriate mobile navigation, responsive tables, stacked cards, and accessible forms.
+
+All user-facing text should be in English.
+
+Use Philippine pesos (PHP) for all monetary values.
+
+Use Philippine Standard Time (UTC+08:00) for dates and timestamps.
+
+---
+
+# 5. USER ROLES
+
+Implement three user types.
+
+## 5.1 Visitor
+
+A visitor is not logged in.
+
+Visitors can:
+
+- View the homepage.
+- Browse active vehicles.
+- Search vehicles.
+- Filter vehicles.
+- Sort vehicles.
+- View vehicle details.
+- View rental rates.
+- Check vehicle availability.
+- Calculate estimated rental costs.
+- Register for a customer account.
+- Log in.
+
+Visitors cannot create reservations until authenticated.
+
+## 5.2 Customer
+
+A customer is an authenticated user with the Customer role.
+
+Customers can:
+
+- Browse vehicles.
+- View vehicle details and availability.
+- Submit reservations.
+- View their own reservations.
+- View reservation details.
+- Track booking status.
+- View reservation status history.
+- View administrator remarks.
+- Cancel eligible reservations.
+- Update their profile.
+- Change their password.
+- Log out.
+
+Customers must never access another customer's private information or reservations.
+
+## 5.3 Administrator
+
+An administrator is an authenticated user with the Administrator role.
+
+Administrators can:
+
+- Access the administrator dashboard.
+- Manage vehicles.
+- Manage customer accounts.
+- Process reservations.
+- Approve reservations.
+- Reject reservations.
+- Release vehicles.
+- Receive returned vehicles.
+- Cancel reservations administratively.
+- Manage rental schedules.
+- Create blocked periods.
+- Create reservations on behalf of customers.
+- Generate operational reports.
+- Export reports to CSV.
+- View the activity audit log.
+- Manage administrator accounts.
+
+Administrator access must be enforced by the backend, not only by hiding frontend navigation items.
+
+---
+
+# 6. AUTHENTICATION AND ACCOUNT MANAGEMENT
+
+Implement a complete authentication system.
+
+## Customer registration
+
+The registration form must include:
+
+- Full name
+- Email address
+- Mobile number
+- Home address
+- Driver's license number
+- Driver's license expiry date
+- Password
+- Confirm password
+- Data privacy notice acceptance
+
+Requirements:
+
+- Email addresses must be unique, regardless of letter case.
+- Validate all required fields.
+- Validate email format.
+- Validate password requirements.
+- Validate password confirmation.
+- Validate mobile number format.
+- Validate license expiry date.
+- Store passwords as secure one-way hashes.
+- Never store plaintext passwords.
+- Do not expose password hashes through API responses.
+- Create customer accounts with Active status.
+- Display a successful registration message.
+- Provide a link to log in.
+
+## Login
+
+Implement login using email and password.
+
+After successful authentication:
+
+- Customers should be redirected to the customer-facing application.
+- Administrators should be redirected to the administrator dashboard.
+
+Invalid credentials must display:
+
+"Invalid email or password"
+
+Implement the SRS login protection:
+
+- Lock login after 5 consecutive failed attempts.
+- Lock duration: 15 minutes.
+- Display the remaining lock time.
+- Track failed attempts securely on the server.
+- Do not reveal whether an email address exists.
+
+## Sessions
+
+Implement:
+
+- Login
+- Logout
+- Secure session handling
+- Session expiration
+- Protected routes
+- Role-based authorization
+
+A session must expire after 30 minutes of inactivity.
+
+Use secure cookie settings appropriate for the environment.
+
+## Profile management
+
+Customers can update:
+
+- Full name
+- Email
+- Mobile number
+- Home address
+- Driver's license number
+- Driver's license expiry date
+
+Require appropriate validation.
+
+When changing passwords, require the current password.
+
+Do not allow customers to change their own role or account status.
+
+## Administrator account creation
+
+Administrators may create additional administrator accounts.
+
+Do not provide unrestricted public administrator registration.
+
+Create a secure initial administrator provisioning process using environment variables or a documented seed script.
+
+Never hardcode production administrator credentials.
+
+---
+
+# 7. VEHICLE CATALOG AND AVAILABILITY
+
+Implement a public vehicle catalog.
+
+Only Active vehicles should appear in the public catalog.
+
+Each vehicle should display:
+
+- Vehicle photo
+- Make
+- Model
+- Vehicle type
+- Number of seats
+- Transmission
+- Fuel type
+- Daily rental rate
+- Availability information
+
+Implement:
+
+- Vehicle search
+- Vehicle type filtering
+- Search by make or model
+- Sorting by daily rate
+- Vehicle details page
+- Vehicle availability calendar
+
+The availability calendar must show dates that are unavailable because of:
+
+- Pending reservations
+- Confirmed reservations
+- Ongoing reservations
+- Blocked periods
+
+Do not mark Completed, Rejected, or Cancelled reservations as unavailable.
+
+Vehicle availability must be calculated from the database.
+
+Do not rely only on frontend filtering.
+
+---
+
+# 8. RENTAL DATE AND PRICE CALCULATIONS
+
+Implement the exact business rules from the SRS.
+
+Rental days are inclusive:
+
+Rental Days = Return Date - Pickup Date + 1
+
+Example:
+
+Pickup: November 10  
+Return: November 12  
+Rental Days: 3
+
+If the daily rate is PHP 2,000:
+
+Estimated Total = 3 × PHP 2,000 = PHP 6,000
+
+The system must enforce:
+
+- Pickup date cannot be in the past.
+- Return date cannot be before pickup date.
+- Minimum rental period: 1 day.
+- Maximum rental period: 30 days.
+- Pickup date cannot be more than 90 days ahead.
+- The driver's license must remain valid through the return date.
+
+The 30-day maximum and 90-day booking window must be configurable.
+
+Store monetary values using an appropriate decimal database type.
+
+Do not use floating-point arithmetic for monetary calculations.
+
+Format amounts as Philippine pesos, for example:
+
+₱2,000.00
+
+Use PHT for all date and time displays.
+
+---
+
+# 9. RESERVATION MANAGEMENT
+
+This is the most important module of the application.
+
+Implement a complete reservation workflow.
+
+## Customer reservation submission
+
+An authenticated customer must be able to:
+
+1. Select a vehicle.
+2. Select pickup date.
+3. Select return date.
+4. View rental days.
+5. View estimated total.
+6. Enter optional remarks.
+7. Submit the reservation.
+8. Receive a booking reference number.
+9. View a reservation confirmation summary.
+
+Remarks must be limited to 250 characters.
+
+Each reservation must store:
+
+- Customer
+- Vehicle
+- Pickup date
+- Return date
+- Rental days
+- Daily rate applied
+- Total amount
+- Remarks
+- Booking reference number
+- Submission date and time
+- Current status
+
+The initial status must be Pending.
+
+Generate unique booking reference numbers that are never reused.
+
+Use a robust reference-generation strategy.
+
+## Prevent double booking
+
+The application must prevent overlapping reservations for the same vehicle.
+
+The following statuses hold vehicle dates:
+
+- Pending
+- Confirmed
+- Ongoing
+
+The following statuses do not hold vehicle dates:
+
+- Completed
+- Rejected
+- Cancelled
+
+Two date ranges overlap when:
+
+pickup1 <= return2 AND pickup2 <= return1
+
+Blocked periods must also prevent reservations.
+
+The availability check and reservation creation must be performed atomically.
+
+Use appropriate database transactions, locking, or another reliable concurrency-control strategy.
+
+Do not implement this as a simple frontend availability check.
+
+Do not allow two simultaneous requests to successfully reserve the same vehicle for overlapping dates.
+
+When a conflict occurs, display a clear message such as:
+
+"This vehicle is no longer available for the selected dates. Please choose another vehicle or date range."
+
+## Preserve reservation selection during login
+
+If a visitor selects a vehicle and dates and then attempts to reserve:
+
+- Redirect the visitor to login or registration.
+- Preserve the selected vehicle and dates.
+- Restore the reservation form after successful login.
+
+Do not lose the selected rental information.
+
+## Reservation confirmation
+
+After successful submission, display:
+
+- Booking reference number
+- Vehicle
+- Pickup date
+- Return date
+- Rental days
+- Daily rate
+- Estimated total
+- Current status
+
+---
+
+# 10. RESERVATION STATUS LIFECYCLE
+
+Implement the exact reservation statuses:
+
+- Pending
+- Confirmed
+- Ongoing
+- Completed
+- Rejected
+- Cancelled
+
+Implement the following permitted transitions:
+
+New reservation → Pending
+
+Pending → Confirmed  
+Pending → Rejected  
+Pending → Cancelled
+
+Confirmed → Ongoing  
+Confirmed → Cancelled
+
+Ongoing → Completed
+
+Do not permit arbitrary status changes.
+
+Examples of invalid transitions:
+
+- Completed → Ongoing
+- Rejected → Confirmed
+- Cancelled → Pending
+- Completed → Cancelled
+
+Every permitted status change must create a status-history record containing:
+
+- Reservation ID
+- Previous status
+- New status
+- User who performed the action
+- Date and time
+- Remarks
+
+The system must record status changes on the server.
+
+## Customer cancellation
+
+Customers may cancel only:
+
+- Pending reservations
+- Confirmed reservations
+
+Cancellation is allowed only before the pickup date.
+
+Customers cannot cancel Ongoing reservations.
+
+Require a confirmation before cancellation.
+
+When a reservation is cancelled, its dates must become available again unless another reservation or blocked period occupies them.
+
+## Administrator approval
+
+Administrators can approve Pending reservations.
+
+Before approval:
+
+- Recheck vehicle availability.
+- Recheck blocked periods.
+- Ensure no conflicting reservation exists.
+
+If valid, set the status to Confirmed.
+
+If a conflict exists, refuse approval and explain the conflict.
+
+## Administrator rejection
+
+Administrators can reject Pending reservations.
+
+A rejection reason is required.
+
+The rejection reason must contain at least 5 characters.
+
+The reason must be visible to the customer.
+
+Rejected reservations must release their dates.
+
+## Vehicle release
+
+Administrators can release a vehicle for a Confirmed reservation.
+
+When released:
+
+- Set the status to Ongoing.
+- Record actual pickup date and time.
+- Create a status-history entry.
+- Create an audit-log entry.
+
+## Vehicle return
+
+Administrators can receive a vehicle for an Ongoing reservation.
+
+When received:
+
+- Set the status to Completed.
+- Record actual return date and time.
+- Create a status-history entry.
+- Create an audit-log entry.
+
+## Overdue indicator
+
+Overdue is an indicator, not a reservation status.
+
+An Ongoing reservation is overdue when its return date has passed.
+
+Display an Overdue indicator in the administrator interface.
+
+---
+
+# 11. CUSTOMER BOOKING MANAGEMENT
+
+Create a customer-facing My Bookings page.
+
+Customers must be able to:
+
+- View their own reservations.
+- See booking reference numbers.
+- See reservation dates.
+- See rental totals.
+- See current statuses.
+- View reservation details.
+- View status history.
+- View administrator remarks.
+- Cancel eligible reservations.
+
+Sort bookings with the newest first.
+
+Ensure customers cannot access another customer's reservation by changing a URL, ID, or API request.
+
+All ownership checks must be performed on the backend.
+
+---
+
+# 12. VEHICLE MANAGEMENT
+
+Create an administrator vehicle management module.
+
+Administrators can:
+
+- View all vehicles.
+- Search vehicles.
+- Add vehicles.
+- Edit vehicles.
+- Update daily rates.
+- Update vehicle status.
+- Upload vehicle photos.
+- View vehicle details.
+- Search by plate number.
+- Retire vehicles.
+
+Vehicle information must include:
+
+- Make
+- Model
+- Vehicle type
+- Plate number
+- Number of seats
+- Transmission
+- Fuel type
+- Daily rate
+- Description
+- Photo
+- Vehicle status
+
+Vehicle statuses:
+
+- Active
+- Under Maintenance
+- Inactive
+
+Validation rules:
+
+- Plate number must be unique.
+- Daily rate must be greater than zero.
+- Vehicle data must be validated.
+- Vehicle photos must use permitted image formats.
+- Reject PDF uploads.
+- Reject files larger than 2 MB.
+
+Use a configurable or documented image storage approach.
+
+If local uploads are used, store images safely and avoid exposing arbitrary filesystem paths.
+
+## Vehicle rate history behavior
+
+When an administrator changes a vehicle's daily rate:
+
+- Existing reservations must retain their original daily rate.
+- Existing reservation totals must not change.
+- New reservations must use the updated daily rate.
+
+Store a daily-rate snapshot in each reservation.
+
+## Vehicle maintenance and retirement
+
+Administrators may set a vehicle to Under Maintenance or Inactive.
+
+Before changing a vehicle's status:
+
+- Check for conflicting reservations.
+- Identify affected reservations.
+- Refuse the change if unresolved conflicts exist.
+
+Do not permanently delete vehicles with reservation history.
+
+Use Inactive status instead.
+
+---
+
+# 13. CUSTOMER MANAGEMENT
+
+Create an administrator customer management module.
+
+Administrators can:
+
+- View customers.
+- Search customers.
+- View customer details.
+- View customer reservation history.
+- Edit customer information.
+- Deactivate customer accounts.
+- Reset customer passwords.
+- Create administrator accounts.
+
+Deactivated customers must not be able to log in or submit reservations.
+
+Do not permanently delete customers who have reservation history.
+
+Protect driver’s license information.
+
+Only the customer who owns the data and authorized administrators may view license details.
+
+Avoid exposing sensitive customer information in logs or unnecessary API responses.
+
+---
+
+# 14. RENTAL SCHEDULE AND BLOCKED PERIODS
+
+Create an administrator rental schedule module.
+
+Include:
+
+- Calendar view
+- Vehicle availability
+- Pending reservations
+- Confirmed reservations
+- Ongoing reservations
+- Completed reservations
+- Blocked periods
+- Pickup and return information
+
+Administrators can create blocked periods for maintenance or other unavailability.
+
+A blocked period must contain:
+
+- Vehicle
+- Start date
+- End date
+- Reason
+- Created by
+- Created date and time
+
+Rules:
+
+- Start date cannot be after end date.
+- Blocked periods prevent reservations.
+- A blocked period cannot overlap a Confirmed reservation.
+- Removing a blocked period releases those dates.
+- Blocked periods must be recorded in the database.
+
+---
+
+# 15. ADMINISTRATOR DASHBOARD
+
+Create a professional administrator dashboard.
+
+The dashboard must display accurate database-driven information:
+
+- Total vehicles
+- Active vehicles
+- Pending reservations
+- Vehicles currently rented
+- Vehicles available today
+- Today's pickups
+- Today's returns
+- Overdue rentals
+
+Include useful summary cards and recent activity.
+
+Dashboard values must be calculated from actual database records.
+
+Do not use hardcoded statistics.
+
+Provide navigation to:
+
+- Reservations
+- Vehicles
+- Customers
+- Rental Schedule
+- Reports
+- Activity Log
+- Account Settings
+
+---
+
+# 16. REPORTS AND CSV EXPORT
+
+Implement the following reports.
+
+## Reservation report
+
+Display reservations for a selected date range.
+
+Include:
+
+- Booking reference
+- Customer
+- Vehicle
+- Pickup date
+- Return date
+- Rental days
+- Total amount
+- Status
+
+Provide totals grouped by reservation status.
+
+## Vehicle utilization report
+
+Show vehicle utilization for a selected period.
+
+Calculate utilization based on rental dates and the selected reporting period.
+
+Avoid counting dates outside the reporting period.
+
+## Rental amount summary
+
+Display rental amount totals for a selected period.
+
+Use stored reservation totals.
+
+Clearly document which reservation statuses are included in financial summaries.
+
+## Dashboard report
+
+Display current operational statistics.
+
+## Activity log report
+
+Display system activity and allow filtering.
+
+## CSV export
+
+Provide CSV export for supported reports.
+
+CSV files must:
+
+- Contain the same rows as the displayed report.
+- Include appropriate column headers.
+- Use valid CSV escaping.
+- Handle commas and quotation marks correctly.
+- Use PHP-compatible numeric values.
+- Use a suitable filename.
+
+Do not generate CSV files by simply joining strings with commas.
+
+---
+
+# 17. AUDIT LOG AND ERROR LOGGING
+
+Implement a central audit log.
+
+Record important actions, including:
+
+- Login
+- Logout
+- Vehicle creation
+- Vehicle updates
+- Vehicle status changes
+- Customer updates
+- Customer deactivation
+- Reservation creation
+- Reservation approval
+- Reservation rejection
+- Reservation cancellation
+- Vehicle release
+- Vehicle return
+- Blocked period creation
+- Blocked period removal
+- Report generation
+- Administrator account creation
+
+Each audit record should include:
+
+- User
+- Action
+- Entity type
+- Entity ID
+- Details
+- Date and time
+
+Administrators must be able to filter the activity log.
+
+Audit logs must not be editable or deletable through the normal application interface.
+
+Retain audit records for at least 12 months.
+
+Implement server-side error logging.
+
+Unexpected errors must be logged without exposing technical details to users.
+
+Display understandable error messages.
+
+---
+
+# 18. DATABASE DESIGN
+
+Design a normalized relational database.
+
+At minimum, implement the following entities:
+
+## USER
+
+Include:
+
+- ID
+- Full name
+- Email
+- Mobile number
+- Home address
+- Driver's license number
+- Driver's license expiry date
+- Password hash
+- Role
+- Account status
+- Failed login attempts
+- Lock expiration
+- Created date
+- Updated date
+
+## VEHICLE
+
+Include:
+
+- ID
+- Make
+- Model
+- Vehicle type
+- Plate number
+- Seats
+- Transmission
+- Fuel type
+- Daily rate
+- Description
+- Photo path or URL
+- Status
+- Created date
+- Updated date
+
+## RESERVATION
+
+Include:
+
+- ID
+- Booking reference number
+- Customer ID
+- Vehicle ID
+- Pickup date
+- Return date
+- Rental days
+- Daily rate snapshot
+- Total amount
+- Remarks
+- Current status
+- Rejection or cancellation reason where applicable
+- Actual pickup timestamp
+- Actual return timestamp
+- Created date
+- Updated date
+
+## STATUS_HISTORY
+
+Include:
+
+- ID
+- Reservation ID
+- Old status
+- New status
+- Changed by
+- Change timestamp
+- Remarks
+
+## BLOCKED_PERIOD
+
+Include:
+
+- ID
+- Vehicle ID
+- Start date
+- End date
+- Reason
+- Created by
+- Created timestamp
+
+## AUDIT_LOG
+
+Include:
+
+- ID
+- User ID
+- Action
+- Entity type
+- Entity ID
+- Details
+- Logged timestamp
+
+Use foreign keys and appropriate indexes.
+
+Enforce unique email addresses and unique vehicle plate numbers.
+
+Use database constraints wherever appropriate.
+
+Do not permanently delete reservations, status-history entries, audit logs, or vehicles and customers with reservation history.
+
+Use deactivation and status-based lifecycle management.
+
+Provide:
+
+- Database schema
+- Migrations
+- Seed data
+- Database connection configuration
+- Documentation of the data model
+
+---
+
+# 19. SECURITY REQUIREMENTS
+
+Implement security throughout the application.
+
+Requirements:
+
+- Secure password hashing.
+- Server-side role-based access control.
+- Server-side ownership checks.
+- Input validation.
+- Input sanitization.
+- Protection against SQL injection.
+- Protection against cross-site scripting.
+- Protection against CSRF where applicable.
+- Secure session handling.
+- Rate limiting for login and sensitive endpoints.
+- Secure cookie configuration.
+- Proper error handling.
+- No plaintext passwords.
+- No hardcoded production secrets.
+- No exposure of private customer information.
+- No unauthorized administrator access.
+
+Use environment variables for sensitive configuration.
+
+Create an `.env.example` file containing placeholders only.
+
+Do not commit actual secrets.
+
+Display a data privacy notice during registration.
+
+Require privacy notice acceptance before account creation.
+
+The system must comply with the intended privacy protections of the Philippine Data Privacy Act of 2012.
+
+---
+
+# 20. BUSINESS RULES
+
+Implement the following business rules consistently across the frontend, backend, and database:
+
+BRL-01: Visitors may browse vehicles, rates, and availability. Only authenticated customers or administrators acting for customers may create reservations.
+
+BRL-02: A vehicle cannot have overlapping Pending, Confirmed, or Ongoing reservations. Blocked periods also prevent reservations.
+
+BRL-03: Rental days are inclusive, with a minimum of 1 day and maximum of 30 days.
+
+BRL-04: Pickup dates cannot be in the past or more than 90 days ahead. Return dates cannot be earlier than pickup dates.
+
+BRL-05: Total amount equals the daily rate at reservation time multiplied by rental days. Later rate changes do not affect existing reservations.
+
+BRL-06: The driver's license must remain valid through the return date.
+
+BRL-07: Customers may cancel Pending or Confirmed reservations only before pickup.
+
+BRL-08: Only administrators may approve, reject, release, receive, or administratively cancel reservations.
+
+BRL-09: Reservation status transitions must follow the permitted lifecycle.
+
+BRL-10: Under Maintenance and Inactive vehicles cannot be offered for reservation.
+
+BRL-11: Records with reservation history must not be permanently deleted.
+
+BRL-12: Pending reservations older than 24 hours must be highlighted to administrators.
+
+BRL-13: Payments are settled outside the system. The application only records calculated amounts.
+
+BRL-14: Booking reference numbers must be unique and never reused.
+
+Make business parameters configurable where practical.
+
+---
+
+# 21. SYSTEM MESSAGES
+
+Provide clear user-facing messages.
+
+Examples:
+
+- "Invalid email or password"
+- "Access denied"
+- "This vehicle is no longer available for the selected dates."
+- "Your reservation has been submitted successfully."
+- "Your reservation has been cancelled."
+- "The driver's license must be valid through the return date."
+- "The service is temporarily unavailable. Please try again later."
+
+Avoid exposing:
+
+- Stack traces
+- Database errors
+- Internal file paths
+- Password hashes
+- Secret keys
+- Internal implementation details
+
+Use a consistent notification system for success, error, warning, and informational messages.
+
+---
+
+# 22. APPLICATION PAGES
+
+Create the following pages and routes.
+
+## Public pages
+
+- Homepage
+- Vehicle catalog
+- Vehicle details
+- Availability calendar
+- Registration
+- Login
+- Privacy notice
+
+## Customer pages
+
+- Customer dashboard or account overview
+- My Bookings
+- Booking details
+- Reservation confirmation
+- Profile
+- Change password
+
+## Administrator pages
+
+- Administrator dashboard
+- Reservation management
+- Reservation details
+- Vehicle management
+- Add vehicle
+- Edit vehicle
+- Customer management
+- Customer details
+- Rental schedule
+- Blocked period management
+- Reports
+- Activity log
+- Administrator account management
+- Settings
+
+Create consistent navigation and page layouts.
+
+Use protected routes and appropriate redirects.
+
+---
+
+# 23. SAMPLE DATA AND INITIAL SETUP
+
+Create a database seed script.
+
+Include realistic sample vehicles with different:
+
+- Makes
+- Models
+- Types
+- Seat counts
+- Transmissions
+- Fuel types
+- Daily rates
+- Statuses
+
+Use Philippine peso rates.
+
+Create sample reservations in different statuses for testing.
+
+Create a small number of sample customers.
+
+Provide a documented method for creating the initial administrator account.
+
+Do not hardcode sample records into the production frontend.
+
+The frontend must retrieve records through the backend API.
+
+---
+
+# 24. TESTING REQUIREMENTS
+
+Create automated tests for the most important workflows.
+
+At minimum, test:
+
+1. Customer registration.
+2. Duplicate email rejection.
+3. Login with valid credentials.
+4. Login with invalid credentials.
+5. Login lockout after 5 failed attempts.
+6. Session expiration after inactivity.
+7. Customer profile updates.
+8. Administrator access restrictions.
+9. Public vehicle catalog.
+10. Vehicle filtering and searching.
+11. Inclusive rental day calculation.
+12. Rental price calculation.
+13. Date validation.
+14. Driver's license expiry validation.
+15. Reservation submission.
+16. Unique booking reference generation.
+17. Customer booking ownership.
+18. Customer cancellation rules.
+19. Administrator reservation approval.
+20. Administrator rejection with required reason.
+21. Vehicle release.
+22. Vehicle return.
+23. Invalid reservation status transitions.
+24. Double-booking prevention.
+25. Concurrent reservation submissions.
+26. Vehicle rate snapshot behavior.
+27. Vehicle maintenance conflict handling.
+28. Blocked period management.
+29. Customer deactivation.
+30. CSV export correctness.
+31. Dashboard calculations.
+32. Audit-log creation.
+
+Include a concurrency test that submits 20 overlapping reservation requests for the same vehicle.
+
+Exactly one request should succeed when all requests compete for the same dates.
+
+All other requests should receive a clear conflict response.
+
+The database must contain no overlapping Pending, Confirmed, or Ongoing reservations for that vehicle.
+
+---
+
+# 25. PERFORMANCE AND QUALITY REQUIREMENTS
+
+Follow these SRS performance targets where feasible:
+
+- Search results should load within 3 seconds for 95% of requests under the stated test conditions.
+- Typical page interactions should remain responsive.
+- The system should support 50 concurrent users.
+- Use pagination for large tables.
+- Add appropriate database indexes.
+- Avoid unnecessary database queries.
+- Use efficient availability queries.
+- Avoid loading all records into the frontend at once.
+
+Write maintainable code.
+
+Use:
+
+- Reusable components
+- Clear service layers
+- Organized routes
+- Centralized validation
+- Centralized error handling
+- Typed data models
+- Consistent naming
+- Separation of concerns
+
+Avoid:
+
+- Giant components
+- Duplicated business logic
+- Excessive `any` types
+- Fake functionality
+- Placeholder buttons
+- Empty pages presented as completed features
+- Mock data used as permanent application data
+
+---
+
+# 26. DOCUMENTATION AND PROJECT STRUCTURE
+
+Create or update the following documentation:
+
+README.md
+
+Include:
+
+- Project overview
+- Main features
+- Technology stack
+- Prerequisites
+- Installation instructions
+- Environment configuration
+- Database setup
+- Migration instructions
+- Seed instructions
+- How to run the application
+- How to run tests
+- How to create the initial administrator
+- Project folder structure
+
+Also create:
+
+- `.env.example`
+- Database schema
+- Migration files
+- Seed script
+- Test files
+- Any necessary deployment configuration
+
+Document any important implementation decisions.
+
+---
+
+# 27. IMPLEMENTATION ORDER
+
+Work through the project in the following order.
+
+## Phase 1 — Workspace inspection and setup
+
+- Inspect the current project.
+- Preserve existing code.
+- Establish the application architecture.
+- Configure dependencies.
+- Configure environment variables.
+- Configure the database.
+
+## Phase 2 — Database and backend foundation
+
+- Create database schema.
+- Create migrations.
+- Implement authentication.
+- Implement authorization.
+- Implement validation.
+- Implement error handling.
+- Implement audit logging.
+
+## Phase 3 — Vehicle catalog
+
+- Create vehicle APIs.
+- Create vehicle management.
+- Create public catalog.
+- Create vehicle details.
+- Create availability calculations.
+
+## Phase 4 — Reservation system
+
+- Implement rental calculations.
+- Implement date validation.
+- Implement reservation submission.
+- Implement double-booking prevention.
+- Implement booking references.
+- Implement status history.
+- Implement cancellation.
+- Implement reservation processing.
+
+## Phase 5 — Administrator features
+
+- Implement administrator dashboard.
+- Implement vehicle management.
+- Implement customer management.
+- Implement rental schedule.
+- Implement blocked periods.
+- Implement reports.
+- Implement CSV exports.
+- Implement activity log.
+
+## Phase 6 — Frontend polish
+
+- Complete responsive layouts.
+- Improve navigation.
+- Add loading states.
+- Add error states.
+- Add empty states.
+- Add confirmation dialogs.
+- Improve forms and validation.
+- Ensure accessibility.
+
+## Phase 7 — Testing and debugging
+
+- Run database migrations.
+- Run seed scripts.
+- Run automated tests.
+- Run the application.
+- Fix build errors.
+- Fix runtime errors.
+- Test the main reservation workflow.
+- Test role restrictions.
+- Test double-booking prevention.
+- Test responsive layouts.
+
+## Phase 8 — Final verification
+
+Confirm that the application can be started from the documented instructions.
+
+Do not claim a feature works unless it has been implemented and tested.
+
+---
+
+# 28. FINAL ACCEPTANCE CONDITIONS
+
+The project is considered complete only when:
+
+- The application runs successfully.
+- The database is connected.
+- Customer registration works.
+- Login and logout work.
+- Role-based access works.
+- Visitors can browse vehicles.
+- Vehicle availability is database-driven.
+- Customers can submit reservations.
+- Rental costs are calculated correctly.
+- Double bookings are prevented.
+- Customers can track their own reservations.
+- Administrators can process reservations.
+- Vehicles can be released and returned.
+- Vehicle management works.
+- Customer management works.
+- Rental schedules work.
+- Blocked periods work.
+- Reports work.
+- CSV exports work.
+- Audit logging works.
+- The interface is responsive.
+- Important automated tests pass.
+- Setup and usage instructions are documented.
+
+---
+
+# 29. STRICT SCOPE LIMITATIONS
+
+Do not add features that are explicitly outside the SRS scope.
+
+Do not implement:
+
+- Online payment processing
+- Payment gateways
+- Credit card processing
+- Email notifications
+- SMS notifications
+- Push notifications
+- Third-party integrations
+- GPS tracking
+- Maps integration
+- Multi-branch operation
+- Multiple rental companies
+- Chauffeur services
+- Dynamic pricing
+- Discounts
+- Promotions
+- Loyalty programs
+- Insurance billing
+- Security deposit management
+- Fine or damage billing
+- Refund processing
+- Native mobile applications
+
+Payments are handled outside the system.
+
+Reservation statuses must be displayed inside the application.
+
+The system must remain a standalone web-based vehicle rental management platform for one rental business and one pickup/return location.
+
+---
+
+# 30. FINAL INSTRUCTIONS TO CODEX
+
+Begin by inspecting the current workspace.
+
+Then implement the project directly in the existing folder.
+
+Prioritize correctness of the reservation lifecycle, date calculations, database persistence, authentication, authorization, and double-booking prevention.
+
+Build the interface to a professional standard.
+
+Do not stop at a frontend mockup.
+
+Do not leave core functionality as TODO comments.
+
+Do not use fake backend responses for completed features.
+
+Do not unnecessarily ask me to choose technologies if the current project already establishes them.
+
+If a requirement is ambiguous, make a sensible implementation decision and document it.
+
+When finished, provide a concise implementation summary containing:
+
+1. What was built.
+2. Important files and folders created or modified.
+3. Database setup instructions.
+4. How to run the application.
+5. How to create or access the initial administrator account.
+6. Tests executed and their results.
+7. Any remaining limitations or incomplete requirements.
+
+Now inspect the current workspace and begin building EaseDrive.
