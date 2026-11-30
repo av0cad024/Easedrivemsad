@@ -31,6 +31,8 @@ Open <http://localhost:5080>. On first start, the app creates the `data` folder,
 
 For deployment, provide the values from `.env.example` through the host's environment configuration; ASP.NET does not automatically load `.env` files. Change the sample administrator password before use. The database connection can be changed with `EASEDRIVE_DB`. For a development customer account, set `EASEDRIVE_SEED_CUSTOMER_EMAIL` and `EASEDRIVE_SEED_CUSTOMER_PASSWORD`; the seed runs only in Development and is never enabled by a production environment. Its privacy acceptance remains unset until a real user accepts the notice.
 
+Reservation SMS notices are saved to a local dry-run outbox unless both `SMS_PROVIDER_URL` and `SMS_API_TOKEN` are configured and `SMS_DRY_RUN` is not `true`. In Development, view the latest previews at `GET /api/dev/sms-outbox`. When configured, the sender posts JSON `{ "to": "...", "message": "..." }` to the provider URL with a bearer token; adapt a provider-specific gateway to this contract. SMS delivery errors do not change reservation results.
+
 ## Database and data model
 
 The schema is initialized by `Store.Init()` in `Store.cs` with idempotent `CREATE TABLE IF NOT EXISTS` statements and additive `ALTER TABLE` upgrades. Existing users and reservations are preserved. `db/schema.sql` is the reference schema. The user account additions include privacy acceptance, forced password changes, deactivation metadata and `user_status_history`.
