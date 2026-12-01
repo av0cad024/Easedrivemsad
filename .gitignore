@@ -4,4 +4,8 @@ obj/
 .nuget/
 data/
 .env
+*.env.local
+node_modules/
+.agents/
+skills-lock.json
 wwwroot/uploads/
