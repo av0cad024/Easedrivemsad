@@ -3,4 +3,5 @@ obj/
 .dotnet-home/
 .nuget/
 data/
+.env
 wwwroot/uploads/
