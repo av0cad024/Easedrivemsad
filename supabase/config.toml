@@ -1,0 +1,4 @@
+project_id = "rwfbcxsbjsuqblsflmjj"
+
+[functions.send-sms-otp]
+verify_jwt = false
